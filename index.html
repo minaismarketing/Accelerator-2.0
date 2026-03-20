@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accelerator 2.0 — AI Marketing System by Billy Gene</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #00c6fe;
+  --blue-glow: rgba(0,198,254,0.18);
+  --blue-dim: rgba(0,198,254,0.08);
+  --black: #04080c;
+  --dark: #080e15;
+  --card: #0c1520;
+  --border: rgba(0,198,254,0.1);
+  --border-hi: rgba(0,198,254,0.32);
+  --white: #eef4ff;
+  --muted: #5c7d9a;
+  --soft: #8aafc8;
+  --display: 'Syne', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --body: 'Outfit', sans-serif;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:var(--body);overflow-x:hidden}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--blue)}
+
+/* ─ CANVAS BG ─ */
+#bg-canvas{position:fixed;inset:0;z-index:0;opacity:0.4;pointer-events:none}
+
+/* ─ NAV ─ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 6%;height:66px;
+  background:rgba(4,8,12,0.82);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  transition:border-color .3s;
+}
+nav.up{border-bottom-color:var(--border-hi)}
+.nav-brand{display:flex;align-items:center;gap:9px;text-decoration:none}
+.brand-box{
+  width:30px;height:30px;border-radius:5px;
+  background:linear-gradient(135deg,var(--blue),#0080ff);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.7rem;font-weight:500;color:#000;
+  box-shadow:0 0 20px rgba(0,198,254,0.35);
+}
+.brand-name{font-family:var(--display);font-size:1rem;font-weight:800;letter-spacing:.3px}
+.brand-name em{color:var(--blue);font-style:normal}
+.nav-links{display:flex;align-items:center;gap:2.2rem;list-style:none}
+.nav-links a{font-family:var(--body);font-size:.83rem;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--white)}
+.nav-join{background:var(--blue)!important;color:#000!important;padding:.45rem 1.2rem!important;border-radius:4px;font-weight:600!important;transition:box-shadow .2s,transform .2s!important}
+.nav-join:hover{box-shadow:0 0 30px rgba(0,198,254,0.4);transform:translateY(-1px)}
+.ham{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:200}
+.ham span{width:22px;height:2px;background:var(--white);display:block;transition:all .3s}
+.ham.x span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.ham.x span:nth-child(2){opacity:0}
+.ham.x span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mob{
+  display:none;position:fixed;inset:0;top:66px;
+  background:rgba(4,8,12,.98);z-index:99;
+  flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;
+}
+.mob.show{display:flex}
+.mob a{font-family:var(--display);font-size:2rem;font-weight:800;color:var(--white);text-decoration:none;transition:color .2s}
+.mob a:hover{color:var(--blue)}
+.mob .mcta{background:var(--blue);color:#000;padding:.7rem 2rem;border-radius:4px;font-size:1.2rem!important}
+
+/* ─ SHARED ─ */
+.wrap{max-width:1100px;margin:0 auto;padding:0 6%}
+.label{font-family:var(--mono);font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--blue);margin-bottom:.7rem}
+h2{font-family:var(--display);font-size:clamp(2rem,4vw,3.2rem);font-weight:800;line-height:1.05;letter-spacing:-.3px}
+.sub{color:var(--soft);font-size:1rem;line-height:1.7;margin-top:.8rem}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--border-hi);background:var(--blue-dim);
+  padding:5px 14px;border-radius:100px;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--blue);
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--blue);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,198,254,.5)}50%{opacity:.5;box-shadow:0 0 0 5px rgba(0,198,254,0)}}
+
+.btn-blue{
+  display:inline-block;background:var(--blue);color:#000;
+  padding:.9rem 2.2rem;border-radius:5px;text-decoration:none;
+  font-family:var(--body);font-weight:700;font-size:.97rem;letter-spacing:.2px;
+  border:none;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 0 30px rgba(0,198,254,.2);
+  position:relative;overflow:hidden;
+}
+.btn-blue::before{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:rgba(255,255,255,.2);transform:skewX(-20deg);transition:left .4s;
+}
+.btn-blue:hover{transform:translateY(-2px);box-shadow:0 8px 40px rgba(0,198,254,.4)}
+.btn-blue:hover::before{left:120%}
+.btn-out{
+  display:inline-block;background:transparent;color:var(--white);
+  padding:.9rem 2.2rem;border-radius:5px;text-decoration:none;
+  font-family:var(--body);font-weight:600;font-size:.97rem;
+  border:1px solid rgba(255,255,255,.18);cursor:pointer;
+  transition:border-color .25s,color .25s;
+}
+.btn-out:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ─ REVEAL ─ */
+.r{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+.r.on{opacity:1;transform:none}
+.r2{opacity:0;transform:translateX(-20px);transition:opacity .65s ease,transform .65s ease}
+.r2.on{opacity:1;transform:none}
+.r3{opacity:0;transform:translateX(20px);transition:opacity .65s ease,transform .65s ease}
+.r3.on{opacity:1;transform:none}
+
+/* ─ SECTION SPACING ─ */
+section{position:relative;z-index:1}
+.s-pad{padding:6rem 0}
+.s-pad-sm{padding:4rem 0}
+
+/* ══════ HERO ══════ */
+#hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:120px 6% 80px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero-glow{
+  position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);
+  width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,198,254,.07) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,198,254,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,198,254,.035) 1px,transparent 1px);
+  background-size:55px 55px;
+  mask-image:radial-gradient(ellipse 80% 70% at 50% 50%,black 0%,transparent 100%);
+  pointer-events:none;
+}
+.hero-fade{position:absolute;bottom:0;left:0;right:0;height:220px;background:linear-gradient(to bottom,transparent,var(--black));pointer-events:none}
+
+.hero-inner{position:relative;z-index:2;max-width:820px;margin:0 auto}
+
+.hero h1{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(3rem,8vw,6.5rem);
+  line-height:.95;letter-spacing:-1.5px;
+  margin:1.2rem 0 1.6rem;
+}
+.hero h1 .blue{color:var(--blue)}
+.hero h1 .out{-webkit-text-stroke:1.5px rgba(0,198,254,.6);color:transparent}
+
+.hero-tagline{
+  font-size:clamp(.97rem,1.6vw,1.15rem);
+  color:var(--soft);max-width:480px;margin:0 auto 2.2rem;line-height:1.7;
+}
+
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:3.5rem}
+
+/* stat pills */
+.hero-pills{
+  display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;
+}
+.pill{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:100px;padding:.55rem 1.3rem;
+  display:flex;align-items:center;gap:.55rem;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--soft);
+  transition:border-color .25s;
+}
+.pill:hover{border-color:var(--border-hi)}
+.pill strong{color:var(--blue);font-weight:500}
+
+/* ══════ TICKER ══════ */
+.ticker-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--dark);padding:.7rem 0}
+.ticker{display:flex;gap:2.5rem;animation:tick 28s linear infinite;width:max-content;white-space:nowrap}
+.ti{display:flex;align-items:center;gap:.7rem;font-family:var(--mono);font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);flex-shrink:0}
+.ti .td{width:3px;height:3px;border-radius:50%;background:var(--blue)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ══════ FOR WHO ══════ */
+#who{background:var(--dark)}
+.who-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--border);border-radius:10px;overflow:hidden;
+  margin-top:3rem;
+}
+@media(max-width:700px){.who-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:440px){.who-grid{grid-template-columns:1fr}}
+.who-card{
+  background:var(--card);padding:1.8rem 1.5rem;
+  display:flex;flex-direction:column;gap:.5rem;
+  transition:background .25s;
+}
+.who-card:hover{background:#101e2c}
+.who-icon{font-size:1.6rem}
+.who-card strong{font-family:var(--display);font-weight:700;font-size:.95rem}
+.who-card span{font-size:.83rem;color:var(--muted);line-height:1.5}
+
+/* ══════ THE PROMISE ══════ */
+#promise{background:var(--black)}
+.promise-center{text-align:center;max-width:680px;margin:0 auto}
+.big-promise{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(2.2rem,5vw,4rem);
+  line-height:1.0;letter-spacing:-.5px;
+  margin:2rem 0;
+}
+.big-promise .blue{color:var(--blue)}
+.big-promise .out{-webkit-text-stroke:1.5px rgba(0,198,254,.5);color:transparent}
+
+/* ══════ MODULES ══════ */
+#modules{background:var(--dark)}
+.mod-list{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;
+  background:var(--border);border-radius:10px;overflow:hidden;
+  margin-top:3rem;
+}
+@media(max-width:640px){.mod-list{grid-template-columns:1fr}}
+.mod{
+  background:var(--card);padding:1.6rem 1.8rem;
+  display:flex;align-items:flex-start;gap:1rem;
+  transition:background .25s,border-left-color .25s;
+  border-left:2px solid transparent;
+}
+.mod:hover{background:#101e2c;border-left-color:var(--blue)}
+.mod-num{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:2px;
+  color:var(--blue);flex-shrink:0;padding-top:.15rem;min-width:32px;
+}
+.mod-title{font-family:var(--display);font-weight:700;font-size:.95rem;margin-bottom:.3rem}
+.mod-desc{font-size:.83rem;color:var(--muted);line-height:1.55}
+
+/* ══════ INSIDE ══════ */
+#inside{background:var(--black)}
+.inside-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem;
+  margin-top:3rem;
+}
+@media(max-width:640px){.inside-grid{grid-template-columns:1fr}}
+.inside-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:9px;padding:1.6rem;
+  display:flex;gap:1rem;align-items:flex-start;
+  transition:border-color .25s,transform .25s;
+}
+.inside-item:hover{border-color:var(--border-hi);transform:translateY(-3px)}
+.ii-icon{
+  width:42px;height:42px;flex-shrink:0;border-radius:8px;
+  background:var(--blue-dim);border:1px solid var(--border-hi);
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+}
+.ii-text strong{display:block;font-family:var(--display);font-weight:700;font-size:.92rem;margin-bottom:.25rem}
+.ii-text span{font-size:.82rem;color:var(--muted);line-height:1.5}
+
+/* ══════ RESULTS ══════ */
+#results{background:var(--dark)}
+.results-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;
+  margin-top:3rem;
+}
+@media(max-width:860px){.results-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.results-grid{grid-template-columns:1fr}}
+.result-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:9px;padding:1.8rem;
+  transition:border-color .25s,transform .25s;
+}
+.result-card:hover{border-color:var(--border-hi);transform:translateY(-3px)}
+.rc-win{
+  display:inline-block;
+  font-family:var(--mono);font-size:.65rem;letter-spacing:2px;
+  text-transform:uppercase;color:var(--blue);
+  background:var(--blue-dim);border:1px solid var(--border-hi);
+  padding:3px 10px;border-radius:4px;margin-bottom:1rem;
+}
+.rc-quote{font-family:var(--display);font-size:2rem;font-weight:800;color:var(--blue);opacity:.25;line-height:.5;margin-bottom:.7rem}
+.rc-text{font-size:.88rem;color:var(--soft);line-height:1.7;margin-bottom:1.3rem}
+.rc-person{display:flex;align-items:center;gap:.7rem}
+.rc-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--border-hi)}
+.rc-name{font-family:var(--display);font-weight:700;font-size:.85rem}
+.rc-role{font-size:.73rem;color:var(--muted);margin-top:1px}
+
+/* ══════ NUMBERS ══════ */
+.numbers{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:var(--border);border-radius:10px;overflow:hidden;
+  margin-top:3rem;
+}
+@media(max-width:700px){.numbers{grid-template-columns:repeat(2,1fr)}}
+.num-box{background:var(--card);padding:2rem;text-align:center}
+.num-val{font-family:var(--display);font-weight:800;font-size:2.3rem;color:var(--blue);line-height:1}
+.num-label{font-family:var(--mono);font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:5px}
+
+/* ══════ PRICING ══════ */
+#pricing{background:var(--black);text-align:center}
+.price-card{
+  max-width:620px;margin:3rem auto 0;
+  background:var(--card);border:1px solid var(--border-hi);
+  border-radius:14px;padding:3rem;
+  box-shadow:0 0 80px rgba(0,198,254,.06);
+  position:relative;overflow:hidden;
+}
+.price-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--blue),transparent);
+}
+.price-was{font-family:var(--mono);font-size:.8rem;color:var(--muted);text-decoration:line-through;margin-bottom:.3rem}
+.price-badge{
+  display:inline-block;
+  background:linear-gradient(135deg,var(--blue),#0070ff);
+  color:#000;font-family:var(--mono);font-weight:500;font-size:.68rem;
+  letter-spacing:2px;text-transform:uppercase;padding:4px 14px;
+  border-radius:100px;margin-bottom:1.5rem;
+}
+.price-num{
+  display:flex;align-items:flex-start;justify-content:center;
+  gap:.2rem;margin:.8rem 0 .4rem;
+}
+.p-sign{font-family:var(--display);font-size:1.5rem;font-weight:800;color:var(--muted);margin-top:.7rem}
+.p-amount{font-family:var(--display);font-weight:800;font-size:5.5rem;color:var(--white);line-height:1}
+.p-freq{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-top:2.8rem}
+.price-sub{font-size:.85rem;color:var(--muted);margin-bottom:2rem}
+
+.price-features{
+  display:grid;grid-template-columns:1fr 1fr;gap:.65rem;
+  margin:2rem 0;text-align:left;
+}
+@media(max-width:480px){.price-features{grid-template-columns:1fr}}
+.pf{display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--soft)}
+.pf-check{
+  width:16px;height:16px;border-radius:50%;
+  background:var(--blue-dim);border:1px solid var(--border-hi);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.55rem;color:var(--blue);flex-shrink:0;
+}
+
+.guarantee{
+  margin-top:1.5rem;padding:.9rem 1.2rem;
+  background:rgba(74,222,128,.05);border:1px solid rgba(74,222,128,.2);
+  border-radius:7px;font-size:.83rem;color:#4ade80;font-family:var(--mono);
+}
+.pay-note{font-family:var(--mono);font-size:.68rem;letter-spacing:1px;color:var(--muted);margin-top:1.2rem}
+
+/* countdown */
+.cdown{display:flex;justify-content:center;gap:.8rem;margin:2rem 0 .5rem;flex-wrap:wrap}
+.cdb{background:var(--dark);border:1px solid var(--border);border-radius:7px;padding:.65rem 1rem;min-width:64px;text-align:center}
+.cdn{font-family:var(--display);font-size:1.7rem;font-weight:800;color:var(--blue);line-height:1}
+.cdl{font-family:var(--mono);font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+
+/* ══════ FAQ ══════ */
+#faq{background:var(--dark)}
+.faq{max-width:680px;margin:2.5rem auto 0}
+.fqi{border-bottom:1px solid var(--border)}
+.fqb{
+  width:100%;background:none;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 0;text-align:left;
+  font-family:var(--display);font-weight:700;font-size:.95rem;
+  color:var(--white);transition:color .2s;gap:1rem;
+}
+.fqb:hover{color:var(--blue)}
+.fqa-icon{
+  width:20px;height:20px;flex-shrink:0;border-radius:50%;
+  border:1px solid var(--border-hi);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.65rem;color:var(--blue);transition:transform .3s,background .2s;
+}
+.fqi.open .fqa-icon{transform:rotate(45deg);background:var(--blue-dim)}
+.fqa{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s;font-size:.87rem;color:var(--muted);line-height:1.75}
+.fqi.open .fqa{max-height:200px;padding-bottom:1.2rem}
+
+/* ══════ FINAL CTA ══════ */
+#cta{background:var(--black);text-align:center;padding:8rem 6%}
+#cta h2{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,5.5vw,4rem);line-height:1.0;letter-spacing:-.5px;margin-bottom:1rem}
+#cta h2 .blue{color:var(--blue)}
+#cta p{color:var(--soft);font-size:1rem;max-width:420px;margin:0 auto 2rem;line-height:1.7}
+
+/* ══════ FOOTER ══════ */
+footer{
+  background:var(--dark);border-top:1px solid var(--border);
+  padding:2rem 6%;display:flex;align-items:center;
+  justify-content:space-between;flex-wrap:wrap;gap:1rem;
+}
+.fl{font-family:var(--display);font-weight:800;font-size:1rem;color:var(--white)}
+.fl em{color:var(--blue);font-style:normal}
+footer p{font-size:.75rem;color:var(--muted)}
+.flinks{display:flex;gap:1.5rem;list-style:none}
+.flinks a{font-family:var(--mono);font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s}
+.flinks a:hover{color:var(--blue)}
+
+/* ══════ RESPONSIVE ══════ */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .ham{display:flex}
+  .wrap{padding:0 5%}
+  #hero{padding:110px 5% 70px}
+  .s-pad{padding:4.5rem 0}
+  footer{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- ─ NAV ─ -->
+<nav id="nav">
+  <a href="#hero" class="nav-brand">
+    <div class="brand-box">A2</div>
+    <span class="brand-name">Accelerator <em>2.0</em></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#modules">Modules</a></li>
+    <li><a href="#inside">Inside</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#pricing" class="nav-join">Join Now →</a></li>
+  </ul>
+  <div class="ham" id="ham" onclick="toggleMob()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mob" id="mob">
+  <a href="#modules" onclick="toggleMob()">Modules</a>
+  <a href="#inside" onclick="toggleMob()">Inside</a>
+  <a href="#results" onclick="toggleMob()">Results</a>
+  <a href="#pricing" onclick="toggleMob()">Pricing</a>
+  <a href="#pricing" onclick="toggleMob()" class="mcta">Join Now →</a>
+</div>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-fade"></div>
+
+  <div class="hero-inner">
+    <div class="chip r" style="margin-bottom:1.5rem">
+      <div class="dot"></div>
+      <span>Cohort 2025 — Now Enrolling</span>
+    </div>
+
+    <h1 class="r">
+      LEARN AI.<br>
+      <span class="blue">GET CLIENTS.</span><br>
+      <span class="out">BUILD INCOME.</span>
+    </h1>
+
+    <p class="hero-tagline r">
+      The complete system for landing <strong style="color:var(--white)">10 clients at $2,000/month</strong> using AI-powered marketing. No experience required.
+    </p>
+
+    <div class="hero-btns r">
+      <a href="#pricing" class="btn-blue">🚀 Get Instant Access</a>
+      <a href="#modules" class="btn-out">See What's Inside</a>
+    </div>
+
+    <div class="hero-pills r">
+      <div class="pill"><strong>10,000+</strong> Members</div>
+      <div class="pill"><strong>$2K/mo</strong> Per Client</div>
+      <div class="pill"><strong>50+</strong> AI Modules</div>
+      <div class="pill"><strong>24/7</strong> Community</div>
+      <div class="pill"><strong>14 Days</strong> to First Client</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <div class="ti"><div class="td"></div>AI Client Acquisition</div>
+    <div class="ti"><div class="td"></div>Prompt Libraries</div>
+    <div class="ti"><div class="td"></div>Done-For-You Outreach</div>
+    <div class="ti"><div class="td"></div>Daily Accountability</div>
+    <div class="ti"><div class="td"></div>Live Sessions with Billy</div>
+    <div class="ti"><div class="td"></div>Geneius Network Community</div>
+    <div class="ti"><div class="td"></div>AI Content Engine</div>
+    <div class="ti"><div class="td"></div>Offer Design Workshop</div>
+    <div class="ti"><div class="td"></div>$2K/Month Clients</div>
+    <div class="ti"><div class="td"></div>AI Client Acquisition</div>
+    <div class="ti"><div class="td"></div>Prompt Libraries</div>
+    <div class="ti"><div class="td"></div>Done-For-You Outreach</div>
+    <div class="ti"><div class="td"></div>Daily Accountability</div>
+    <div class="ti"><div class="td"></div>Live Sessions with Billy</div>
+    <div class="ti"><div class="td"></div>Geneius Network Community</div>
+    <div class="ti"><div class="td"></div>AI Content Engine</div>
+    <div class="ti"><div class="td"></div>Offer Design Workshop</div>
+    <div class="ti"><div class="td"></div>$2K/Month Clients</div>
+  </div>
+</div>
+
+<!-- ══════════════ FOR WHO ══════════════ -->
+<section id="who" class="s-pad">
+  <div class="wrap">
+    <div class="r" style="text-align:center;max-width:500px;margin:0 auto">
+      <div class="label">Who It's For</div>
+      <h2>Built for people ready to <span style="color:var(--blue)">use AI to make money.</span></h2>
+    </div>
+    <div class="who-grid r" style="margin-top:2.5rem">
+      <div class="who-card"><div class="who-icon">💼</div><strong>Freelancers</strong><span>Ready to charge premium rates</span></div>
+      <div class="who-card"><div class="who-icon">🏥</div><strong>Med Spas &amp; Clinics</strong><span>Need more bookings, fast</span></div>
+      <div class="who-card"><div class="who-icon">🏡</div><strong>Real Estate Agents</strong><span>Want a steady lead system</span></div>
+      <div class="who-card"><div class="who-icon">🔨</div><strong>Contractors</strong><span>Done relying on referrals</span></div>
+      <div class="who-card"><div class="who-icon">🎯</div><strong>Coaches &amp; Consultants</strong><span>Scaling their practice</span></div>
+      <div class="who-card"><div class="who-icon">🚀</div><strong>Side Hustlers</strong><span>Building their first income stream</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ THE PROMISE ══════════════ -->
+<section id="promise" class="s-pad">
+  <div class="wrap">
+    <div class="promise-center r">
+      <div class="label" style="text-align:center">The Goal</div>
+      <div class="big-promise">
+        Go from <span class="out">confused</span><br>
+        to <span class="blue">$20K/month</span><br>
+        using AI.
+      </div>
+      <p class="sub" style="text-align:center;max-width:440px;margin:.8rem auto 0">
+        One system. Strategy + prompts + outreach + community + live coaching. Everything you need, nothing you don't.
+      </p>
+    </div>
+
+    <!-- before / after -->
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:center;margin-top:3.5rem" class="r">
+      <div style="background:var(--card);border:1px solid rgba(255,80,80,.15);border-radius:9px;padding:1.8rem">
+        <div style="font-family:var(--mono);font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:#ff6b6b;margin-bottom:1.2rem">Before</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.75rem">
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--muted)"><span>❌</span> No consistent clients</li>
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--muted)"><span>❌</span> AI feels overwhelming</li>
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--muted)"><span>❌</span> Random, scattered content</li>
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--muted)"><span>❌</span> Undercharging for work</li>
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--muted)"><span>❌</span> Going it alone</li>
+        </ul>
+      </div>
+      <div style="font-family:var(--display);font-size:2rem;font-weight:800;color:var(--blue);opacity:.4;white-space:nowrap">→</div>
+      <div style="background:var(--card);border:1px solid rgba(0,198,254,.25);border-radius:9px;padding:1.8rem">
+        <div style="font-family:var(--mono);font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--blue);margin-bottom:1.2rem">After</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.75rem">
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--soft)"><span style="color:#4ade80">✓</span> Clear client acquisition system</li>
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--soft)"><span style="color:#4ade80">✓</span> AI as your marketing engine</li>
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--soft)"><span style="color:#4ade80">✓</span> Content that generates leads</li>
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--soft)"><span style="color:#4ade80">✓</span> Charging $2,000–$5,000/month</li>
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--soft)"><span style="color:#4ade80">✓</span> 10,000+ builders around you</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ MODULES ══════════════ -->
+<section id="modules" class="s-pad" style="background:var(--dark)">
+  <div class="wrap">
+    <div class="r">
+      <div class="label">Training System</div>
+      <h2>50 modules. <span style="color:var(--blue)">One clear path.</span></h2>
+      <p class="sub" style="max-width:420px">Sequential, action-first. Every lesson ends with something you can do today.</p>
+    </div>
+    <div class="mod-list r" style="margin-top:2.5rem">
+      <div class="mod">
+        <div class="mod-num">00</div>
+        <div><div class="mod-title">🚀 Start Here — Your AI Business Blueprint</div><div class="mod-desc">Define your niche, set your income target, deploy your first AI prompt.</div></div>
+      </div>
+      <div class="mod">
+        <div class="mod-num">01</div>
+        <div><div class="mod-title">🎯 Offer Design with AI</div><div class="mod-desc">Build a $2,000/month offer people actually want to buy.</div></div>
+      </div>
+      <div class="mod">
+        <div class="mod-num">02</div>
+        <div><div class="mod-title">📡 AI Lead Generation Engine</div><div class="mod-desc">Find your ideal clients every day — automated and scalable.</div></div>
+      </div>
+      <div class="mod">
+        <div class="mod-num">03</div>
+        <div><div class="mod-title">💬 Outreach That Books Calls</div><div class="mod-desc">AI-written DMs and emails that sound human and convert.</div></div>
+      </div>
+      <div class="mod">
+        <div class="mod-num">04</div>
+        <div><div class="mod-title">📱 AI Content System</div><div class="mod-desc">Build authority on any platform. AI writes it. You post it.</div></div>
+      </div>
+      <div class="mod">
+        <div class="mod-num">05</div>
+        <div><div class="mod-title">🤝 Sales &amp; Closing Framework</div><div class="mod-desc">Discovery scripts, objection handlers, close the deal.</div></div>
+      </div>
+      <div class="mod">
+        <div class="mod-num">06</div>
+        <div><div class="mod-title">⚙️ Client Delivery SOPs</div><div class="mod-desc">Serve 10 clients without burning out. AI does the heavy lifting.</div></div>
+      </div>
+      <div class="mod">
+        <div class="mod-num">07</div>
+        <div><div class="mod-title">📈 Scale to $20K/Month</div><div class="mod-desc">Raise prices, add clients, build referral loops that compound.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ INSIDE ══════════════ -->
+<section id="inside" class="s-pad" style="background:var(--black)">
+  <div class="wrap">
+    <div class="r">
+      <div class="label">The Ecosystem</div>
+      <h2>Not just a course. <span style="color:var(--blue)">A full command center.</span></h2>
+      <p class="sub" style="max-width:440px">Everything runs inside your dashboard from day one.</p>
+    </div>
+    <div class="inside-grid r" style="margin-top:2.5rem">
+      <div class="inside-item"><div class="ii-icon">🏁</div><div class="ii-text"><strong>Start Here HQ</strong><span>Orientation, quick wins, and your first client move — on day one.</span></div></div>
+      <div class="inside-item"><div class="ii-icon">🎯</div><div class="ii-text"><strong>Get Clients Command Center</strong><span>Outreach scripts, pipeline tracker, offer builder. All in one place.</span></div></div>
+      <div class="inside-item"><div class="ii-icon">💡</div><div class="ii-text"><strong>Prompt of the Day</strong><span>A fresh, high-impact AI prompt delivered every single day.</span></div></div>
+      <div class="inside-item"><div class="ii-icon">🌐</div><div class="ii-text"><strong>Geneius Network Community</strong><span>10,000+ members sharing wins, clients, and accountability.</span></div></div>
+      <div class="inside-item"><div class="ii-icon">🔴</div><div class="ii-text"><strong>Live Sessions + Billy Replays</strong><span>Weekly coaching calls. Full replay library. Access forever.</span></div></div>
+      <div class="inside-item"><div class="ii-icon">✅</div><div class="ii-text"><strong>Daily Accountability Check-In</strong><span>Show up, declare your goal, get it done. Every day.</span></div></div>
+      <div class="inside-item"><div class="ii-icon">📚</div><div class="ii-text"><strong>365+ Prompt Library</strong><span>Ready-to-deploy prompts for content, outreach, sales &amp; more.</span></div></div>
+      <div class="inside-item"><div class="ii-icon">📦</div><div class="ii-text"><strong>Done-For-You Templates</strong><span>Swipe-and-deploy outreach, offers, scripts, and contracts.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ RESULTS ══════════════ -->
+<section id="results" class="s-pad" style="background:var(--dark)">
+  <div class="wrap">
+    <div class="r" style="text-align:center;max-width:500px;margin:0 auto">
+      <div class="label">Member Wins</div>
+      <h2>Real people. <span style="color:var(--blue)">Real revenue.</span></h2>
+    </div>
+
+    <div class="results-grid r" style="margin-top:2.5rem">
+      <div class="result-card">
+        <div class="rc-win">$6K/mo in 5 weeks</div>
+        <div class="rc-quote">"</div>
+        <p class="rc-text">Went from zero clients to 3 at $2K/month each. The outreach module alone is worth 10x the price.</p>
+        <div class="rc-person">
+          <img class="rc-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80&fit=crop" alt="">
+          <div><div class="rc-name">Marcus A.</div><div class="rc-role">Freelance Marketer, Atlanta</div></div>
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="rc-win">First $10K month ever</div>
+        <div class="rc-quote">"</div>
+        <p class="rc-text">I own a chiropractic office. Billy's AI content system brought in 6 new patients last month. Game changer.</p>
+        <div class="rc-person">
+          <img class="rc-avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=80&fit=crop" alt="">
+          <div><div class="rc-name">Dr. James R.</div><div class="rc-role">Chiropractor, Dallas TX</div></div>
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="rc-win">Quit 9-to-5 in 90 days</div>
+        <div class="rc-quote">"</div>
+        <p class="rc-text">Three months in I replaced my corporate salary. Put in my notice. The community kept me going when doubt crept in.</p>
+        <div class="rc-person">
+          <img class="rc-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80&fit=crop" alt="">
+          <div><div class="rc-name">Priya S.</div><div class="rc-role">Former HR Manager</div></div>
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="rc-win">4 new clients in 30 days</div>
+        <div class="rc-quote">"</div>
+        <p class="rc-text">Already ran an agency but couldn't scale. The AI content system fixed my delivery bottleneck instantly.</p>
+        <div class="rc-person">
+          <img class="rc-avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80&fit=crop" alt="">
+          <div><div class="rc-name">Kevin T.</div><div class="rc-role">Agency Owner, Miami FL</div></div>
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="rc-win">Med spa fully booked</div>
+        <div class="rc-quote">"</div>
+        <p class="rc-text">Fired my $4K/month marketing agency. Did it myself using Accelerator 2.0. Cut costs, doubled bookings.</p>
+        <div class="rc-person">
+          <img class="rc-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80&fit=crop" alt="">
+          <div><div class="rc-name">Diana M.</div><div class="rc-role">Med Spa Owner, Scottsdale</div></div>
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="rc-win">$0 to $8K/mo from scratch</div>
+        <div class="rc-quote">"</div>
+        <p class="rc-text">Zero marketing background. First client in 2 weeks. Three months later: $8K/month. This is the real deal.</p>
+        <div class="rc-person">
+          <img class="rc-avatar" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&q=80&fit=crop" alt="">
+          <div><div class="rc-name">Eli W.</div><div class="rc-role">Former Teacher, Chicago</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="numbers r" style="margin-top:2.5rem">
+      <div class="num-box"><div class="num-val">10K+</div><div class="num-label">Members</div></div>
+      <div class="num-box"><div class="num-val">$2.4M+</div><div class="num-label">Revenue Generated</div></div>
+      <div class="num-box"><div class="num-val">4.9★</div><div class="num-label">Avg Rating</div></div>
+      <div class="num-box"><div class="num-val">14 Days</div><div class="num-label">Avg First Client</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ PRICING ══════════════ -->
+<section id="pricing" class="s-pad" style="background:var(--black)">
+  <div class="wrap" style="text-align:center">
+    <div class="r">
+      <div class="label">Enrollment</div>
+      <h2>One decision. <span style="color:var(--blue)">Infinite upside.</span></h2>
+      <p class="sub" style="max-width:380px;margin:.8rem auto 0">Everything you need. One price. Lifetime access.</p>
+    </div>
+
+    <div class="price-card r">
+      <div class="price-badge">🔥 Founding Member Rate</div>
+      <div class="price-was">Regular Price: $2,997</div>
+      <div class="price-num">
+        <span class="p-sign">$</span>
+        <span class="p-amount">997</span>
+        <span class="p-freq">one-time</span>
+      </div>
+      <p class="price-sub">Or 3 payments of $397 · Full access from day one · No monthly fees</p>
+
+      <div class="price-features">
+        <div class="pf"><span class="pf-check">✓</span>50+ Training Modules</div>
+        <div class="pf"><span class="pf-check">✓</span>Get Clients Command Center</div>
+        <div class="pf"><span class="pf-check">✓</span>365+ Prompt Library</div>
+        <div class="pf"><span class="pf-check">✓</span>Prompt of the Day System</div>
+        <div class="pf"><span class="pf-check">✓</span>Geneius Network (10K+ members)</div>
+        <div class="pf"><span class="pf-check">✓</span>Weekly Live Sessions with Billy</div>
+        <div class="pf"><span class="pf-check">✓</span>Full Replay Library</div>
+        <div class="pf"><span class="pf-check">✓</span>Daily Accountability Check-In</div>
+        <div class="pf"><span class="pf-check">✓</span>Done-For-You Templates</div>
+        <div class="pf"><span class="pf-check">✓</span>Offer Design Workshop</div>
+        <div class="pf"><span class="pf-check">✓</span>Lifetime Access + All Updates</div>
+        <div class="pf"><span class="pf-check">✓</span>Start Here Day-1 Orientation</div>
+      </div>
+
+      <div class="cdown">
+        <div class="cdb"><div class="cdn" id="cdh">11</div><div class="cdl">Hrs</div></div>
+        <div class="cdb"><div class="cdn" id="cdm">47</div><div class="cdl">Min</div></div>
+        <div class="cdb"><div class="cdn" id="cds">33</div><div class="cdl">Sec</div></div>
+      </div>
+      <p style="font-family:var(--mono);font-size:.63rem;letter-spacing:1.5px;color:var(--muted);margin-bottom:1.5rem">until this price expires</p>
+
+      <a href="#" class="btn-blue" style="width:100%;font-size:1rem;padding:1.1rem;display:block;text-align:center">
+        🚀 Get Instant Access to Accelerator 2.0
+      </a>
+
+      <div class="guarantee">🛡️ 30-Day Money-Back Guarantee — Do the work. See results. Or full refund.</div>
+      <p class="pay-note">Secure checkout · Instant access · Cancel payment plan anytime</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FAQ ══════════════ -->
+<section id="faq" class="s-pad" style="background:var(--dark)">
+  <div class="wrap">
+    <div class="r" style="text-align:center;max-width:500px;margin:0 auto">
+      <div class="label">FAQ</div>
+      <h2>Quick answers.</h2>
+    </div>
+    <div class="faq r">
+      <div class="fqi">
+        <button class="fqb" onclick="faq(this)">Do I need experience with AI?<span class="fqa-icon">+</span></button>
+        <div class="fqa">None at all. Accelerator 2.0 starts from zero. Many top earners inside came in with no marketing background.</div>
+      </div>
+      <div class="fqi">
+        <button class="fqb" onclick="faq(this)">What type of business does this work for?<span class="fqa-icon">+</span></button>
+        <div class="fqa">Freelancers, coaches, consultants, local businesses (med spas, chiropractors, contractors, real estate), and anyone building an AI marketing service.</div>
+      </div>
+      <div class="fqi">
+        <button class="fqb" onclick="faq(this)">How fast can I land my first client?<span class="fqa-icon">+</span></button>
+        <div class="fqa">Members average 14 days. Some book their first call within 48 hours. It depends on your effort — the system is built for speed.</div>
+      </div>
+      <div class="fqi">
+        <button class="fqb" onclick="faq(this)">How is this different from other courses?<span class="fqa-icon">+</span></button>
+        <div class="fqa">It's not just videos. It's a live ecosystem — daily prompts, weekly coaching, a 10K-member community, accountability systems, and direct access to Billy. Information plus implementation.</div>
+      </div>
+      <div class="fqi">
+        <button class="fqb" onclick="faq(this)">Are there extra tool costs?<span class="fqa-icon">+</span></button>
+        <div class="fqa">Minimal. Most tools we use have free tiers. Expect $20–50/month for ChatGPT Plus. Your first client covers it in hours.</div>
+      </div>
+      <div class="fqi">
+        <button class="fqb" onclick="faq(this)">Is there a guarantee?<span class="fqa-icon">+</span></button>
+        <div class="fqa">Yes — 30 days, full refund. Do the work, follow the system, if you don't feel it was worth it, you get your money back. No questions asked.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FINAL CTA ══════════════ -->
+<section id="cta">
+  <div class="wrap">
+    <div class="r">
+      <div class="chip" style="margin-bottom:1.5rem;justify-content:center;display:inline-flex;left:50%;position:relative;transform:translateX(-50%)">
+        <div class="dot"></div>
+        <span>Limited Spots Remaining</span>
+      </div>
+      <h2>Stop waiting.<br><span class="blue">Start building.</span></h2>
+      <p>Every week you delay is a week someone else signs the clients you could have. The AI window is open. Get in now.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <a href="#pricing" class="btn-blue" style="font-size:1rem;padding:1rem 2.5rem">🚀 Join Accelerator 2.0</a>
+        <a href="#modules" class="btn-out" style="font-size:1rem;padding:1rem 2.5rem">See All Modules</a>
+      </div>
+      <p style="font-family:var(--mono);font-size:.65rem;letter-spacing:1.5px;color:var(--muted);margin-top:1.5rem">🛡️ 30-Day Guarantee · Instant Access · 10,000+ Members</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fl">Accelerator <em>2.0</em></div>
+  <ul class="flinks">
+    <li><a href="#modules">Modules</a></li>
+    <li><a href="#inside">Inside</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <p>© 2025 Accelerator 2.0 by Billy Gene is Marketing · Results vary · All Rights Reserved.</p>
+</footer>
+
+<script>
+/* ── NEURAL CANVAS ── */
+const cv = document.getElementById('bg-canvas');
+const cx = cv.getContext('2d');
+let nodes, W, H;
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+function init(n=55){nodes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.8}))}
+function draw(){
+  cx.clearRect(0,0,W,H);
+  nodes.forEach(n=>{
+    n.x+=n.vx;n.y+=n.vy;
+    if(n.x<0||n.x>W)n.vx*=-1;
+    if(n.y<0||n.y>H)n.vy*=-1;
+  });
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+    const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.hypot(dx,dy);
+    if(d<130){cx.beginPath();cx.strokeStyle=`rgba(0,198,254,${(1-d/130)*.18})`;cx.lineWidth=.6;cx.moveTo(nodes[i].x,nodes[i].y);cx.lineTo(nodes[j].x,nodes[j].y);cx.stroke()}
+  }
+  nodes.forEach(n=>{cx.beginPath();cx.arc(n.x,n.y,n.r,0,Math.PI*2);cx.fillStyle='rgba(0,198,254,.45)';cx.fill()});
+  requestAnimationFrame(draw);
+}
+window.addEventListener('resize',()=>{resize();init()});
+resize();init();draw();
+
+/* ── NAV ── */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('up',scrollY>30));
+
+/* ── MOBILE ── */
+function toggleMob(){
+  document.getElementById('ham').classList.toggle('x');
+  document.getElementById('mob').classList.toggle('show');
+}
+
+/* ── REVEAL ── */
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.07});
+document.querySelectorAll('.r,.r2,.r3').forEach(el=>io.observe(el));
+
+/* ── FAQ ── */
+function faq(btn){
+  const item=btn.closest('.fqi'),open=item.classList.contains('open');
+  document.querySelectorAll('.fqi.open').forEach(i=>i.classList.remove('open'));
+  if(!open)item.classList.add('open');
+}
+
+/* ── COUNTDOWN ── */
+let t=11*3600+47*60+33;
+(function tick(){
+  if(t<=0)return;t--;
+  const pad=v=>String(v).padStart(2,'0');
+  document.getElementById('cdh').textContent=pad(Math.floor(t/3600));
+  document.getElementById('cdm').textContent=pad(Math.floor(t%3600/60));
+  document.getElementById('cds').textContent=pad(t%60);
+  setTimeout(tick,1000);
+})();
+</script>
+</body>
+</html>
